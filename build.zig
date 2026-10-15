@@ -3,8 +3,8 @@ const std = @import("std");
 pub fn build(b: *std.Build) !void {
     const target = b.standardTargetOptions(.{});
     const optimize = b.standardOptimizeOption(.{});
-    const linkage = b.option(std.builtin.LinkMode, "linkage", "Specify static or dynamic linkage") orelse .static;
-    const strip = b.option(bool, "strip", "Strip debug info from binaries (Default: true for non-Debug builds)") orelse (optimize != .Debug);
+    const linkage = b.option(std.lang.LinkMode, "linkage", "Specify static or dynamic linkage") orelse .static;
+    const strip = b.option(bool, "strip", "Strip debug info from binaries (Default: true for non-Debug builds)") orelse (optimize != .debug);
 
     const upstream = b.dependency("zstd", .{});
 
@@ -22,13 +22,13 @@ pub fn build(b: *std.Build) !void {
         .linkage = linkage,
     });
 
-    zstd.addIncludePath(upstream.path("lib/common"));
-    zstd.addIncludePath(upstream.path("lib/compress"));
-    zstd.addIncludePath(upstream.path("lib/decompress"));
-    zstd.addIncludePath(upstream.path("lib/deprecated"));
-    zstd.addIncludePath(upstream.path("lib/dictBuilder"));
-    zstd.addIncludePath(upstream.path("lib/legacy"));
-    zstd.addCSourceFiles(.{
+    zstd.root_module.addIncludePath(upstream.path("lib/common"));
+    zstd.root_module.addIncludePath(upstream.path("lib/compress"));
+    zstd.root_module.addIncludePath(upstream.path("lib/decompress"));
+    zstd.root_module.addIncludePath(upstream.path("lib/deprecated"));
+    zstd.root_module.addIncludePath(upstream.path("lib/dictBuilder"));
+    zstd.root_module.addIncludePath(upstream.path("lib/legacy"));
+    zstd.root_module.addCSourceFiles(.{
         .root = upstream.path("lib"),
         .files = zstd_common_files ++ zstd_compress_files ++ zstd_decompress_files ++ zstd_deprecated_files ++ zstd_dictBuilder_files ++ zstd_legacy_files,
         .flags = &.{
